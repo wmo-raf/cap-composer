@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib.gis.geos import GEOSGeometry
 from django.core.exceptions import ValidationError
 from django.utils.functional import cached_property
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext, gettext_lazy as _
 from shapely import Point, Polygon
 from shapely.geometry import shape
 from wagtail import blocks
@@ -567,6 +567,30 @@ class AlertInfoStructValue(StructValue):
         return features
 
 
+def hazard_type_choices(hazard_event_types):
+    """
+    Build (value, label) choices for the Event dropdown.
+
+    The value is always the stored event name, because the stored name is what
+    icon lookup, event codes, filters and statistics match on. Only the label is
+    translated, and only for hazards picked from the WMO list: those are stored
+    under their English keys, which have translations in the locale files.
+    Custom hazards are shown exactly as the institution typed them.
+
+    gettext (not gettext_lazy) is right here: the choices are rebuilt in the
+    alert form's __init__ during each request, so the admin user's language is
+    already active.
+    """
+    choices = []
+    for hazard_type in hazard_event_types:
+        event = hazard_type.event
+        label = gettext(event) if hazard_type.is_in_wmo_event_types_list else event
+        choices.append((event, label))
+
+    # keep the order the institution set in CAP settings (HazardEventTypes is Orderable)
+    return choices
+
+
 # get list of institution defined hazards types as list of choices
 def get_hazard_types(site=None):
     if not site:
@@ -574,8 +598,7 @@ def get_hazard_types(site=None):
     try:
         from capcomposer.capeditor.models import CapSetting
         cap_setting = CapSetting.for_site(site)
-        hazard_event_types = cap_setting.hazard_event_types
-        choices = [(hazard_type.event, hazard_type.event) for hazard_type in hazard_event_types.all()]
+        choices = hazard_type_choices(cap_setting.hazard_event_types.all())
     except Exception:
         choices = []
     return choices

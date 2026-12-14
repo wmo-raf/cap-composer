@@ -1,5 +1,9 @@
-from django.test import SimpleTestCase
+from types import SimpleNamespace
 
+from django.test import SimpleTestCase
+from django.utils import translation
+
+from capcomposer.capeditor.blocks import hazard_type_choices
 from capcomposer.capeditor.constants import SEVERITY_MAPPING
 
 
@@ -38,3 +42,42 @@ class SeverityColorContrastTest(SimpleTestCase):
         for name, severity in SEVERITY_MAPPING.items():
             with self.subTest(severity=name):
                 self.assertGreaterEqual(contrast_ratio(severity["on_color_text"], severity["color"]), 4.5)
+
+
+def _hazard(event, in_wmo_list):
+    return SimpleNamespace(event=event, is_in_wmo_event_types_list=in_wmo_list)
+
+
+class HazardTypeChoicesTest(SimpleTestCase):
+    """The Event dropdown must not mix languages (wmo-raf/cap-composer#238)."""
+    
+    hazards = [
+        _hazard("Brume sèche", False),
+        _hazard("Flood", True),
+        _hazard("Heat wave", True),
+        _hazard("Orages", False),
+    ]
+    
+    def test_wmo_hazard_labels_follow_the_active_language(self):
+        with translation.override("fr"):
+            choices = hazard_type_choices(self.hazards)
+        
+        self.assertEqual(choices, [
+            ("Brume sèche", "Brume sèche"),
+            ("Flood", "Inondation"),
+            ("Heat wave", "Canicule"),
+            ("Orages", "Orages"),
+        ])
+    
+    def test_values_stay_as_stored_event_names(self):
+        # icons, event codes, filters and statistics match on the stored name
+        with translation.override("fr"):
+            values = [value for value, _ in hazard_type_choices(self.hazards)]
+        
+        self.assertEqual(values, ["Brume sèche", "Flood", "Heat wave", "Orages"])
+    
+    def test_english_labels_are_unchanged(self):
+        with translation.override("en"):
+            choices = hazard_type_choices(self.hazards)
+        
+        self.assertEqual([label for _, label in choices], ["Brume sèche", "Flood", "Heat wave", "Orages"])
