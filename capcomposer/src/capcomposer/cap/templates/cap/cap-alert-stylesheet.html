@@ -289,6 +289,11 @@
 
                             let layerAddedToMap = false;
 
+                            // render right-to-left labels (e.g. Arabic) correctly
+                            if (maplibregl.getRTLTextPluginStatus() === "unavailable") {
+                                maplibregl.setRTLTextPlugin("https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js", true);
+                            }
+
                             // initialize map
                             const map = new maplibregl.Map({
                                 container: "map",

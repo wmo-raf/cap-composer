@@ -414,6 +414,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const defaultStyle = "https://tiles.openfreemap.org/styles/positron";
 
+  // render right-to-left labels (e.g. Arabic) correctly
+  if (maplibregl.getRTLTextPluginStatus() === "unavailable") {
+    maplibregl.setRTLTextPlugin("https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js", true);
+  }
+
   map = new maplibregl.Map({
     container: "cap-map",
     style: defaultStyle,
