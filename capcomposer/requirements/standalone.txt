@@ -302,7 +302,7 @@ python-crontab==3.3.0
     # via django-celery-beat
 python-dateutil==2.9.0.post0
     # via celery
-python-dotenv==1.1.1
+python-dotenv==1.2.2
     # via uvicorn
 python-ipware==3.0.0
     # via django-ipware
