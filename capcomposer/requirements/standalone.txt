@@ -68,7 +68,7 @@ cryptography==46.0.6
     #   autobahn
     #   pyopenssl
     #   service-identity
-daphne==4.2.1
+daphne==4.2.2
     # via -r standalone.in
 deep-translator==1.11.4
     # via django-deep-translator
